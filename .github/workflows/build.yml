@@ -17,13 +17,14 @@ jobs:
         run: cmake -B build -G Xcode -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64"
 
       - name: Compiler
-        run: cmake --build build --config Release --target LaBagarre_AU LaBagarre_VST3 -- -quiet
+        run: cmake --build build --config Release --target LaBagarre_AU LaBagarre_VST3 LaBagarre_Standalone -- -quiet
 
       - name: Signature ad hoc
         run: |
           ART="build/LaBagarre_artefacts/Release"
           codesign --force --deep -s - "$ART/AU/La Bagarre.component"
           codesign --force --deep -s - "$ART/VST3/La Bagarre.vst3"
+          codesign --force --deep -s - "$ART/Standalone/La Bagarre.app"
 
       - name: Valider l'Audio Unit (auval)
         run: |
@@ -39,6 +40,7 @@ jobs:
           mkdir -p dist
           cp -R "build/LaBagarre_artefacts/Release/AU/La Bagarre.component" dist/
           cp -R "build/LaBagarre_artefacts/Release/VST3/La Bagarre.vst3" dist/
+          cp -R "build/LaBagarre_artefacts/Release/Standalone/La Bagarre.app" dist/
           cp packaging/LISEZ-MOI-Mac.txt dist/
           cd dist && ditto -c -k --sequesterRsrc --keepParent . ../LaBagarre-Mac.zip
 

@@ -14,3 +14,8 @@ INSTALLATION (Mac)
 
 Les 4 presets d'usine (La Bagarre, Matin qui se lève, Piètres doléances, K.O. technique)
 sont dans le menu des presets de Logic.
+
+APPLICATION AUTONOME (pour tester sans Logic)
+« La Bagarre.app » est la pédale en version application. Glisse-la dans Applications,
+puis lève le blocage :  xattr -dr com.apple.quarantine /Applications/La\ Bagarre.app
+Au premier lancement, autorise l'accès au micro / à la carte son.
