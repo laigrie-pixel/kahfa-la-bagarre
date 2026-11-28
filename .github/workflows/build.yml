@@ -47,6 +47,7 @@ jobs:
           cp -R "build/LaBagarre_artefacts/Release/VST3/La Bagarre.vst3" dist/
           cp -R "build/LaBagarre_artefacts/Release/Standalone/La Bagarre.app" dist/
           cp packaging/LISEZ-MOI-Mac.txt dist/
+          cp "packaging/Installer La Bagarre.pdf" dist/
           cd dist && ditto -c -k --sequesterRsrc --keepParent . ../LaBagarre-Mac.zip
 
       - uses: actions/upload-artifact@v5
@@ -72,6 +73,7 @@ jobs:
           New-Item -ItemType Directory -Force dist | Out-Null
           Copy-Item -Recurse "build/LaBagarre_artefacts/Release/VST3/La Bagarre.vst3" dist/
           Copy-Item packaging/LISEZ-MOI-Windows.txt dist/
+          Copy-Item "packaging/Installer La Bagarre.pdf" dist/
           Compress-Archive -Path dist/* -DestinationPath LaBagarre-Windows.zip
 
       - uses: actions/upload-artifact@v5
