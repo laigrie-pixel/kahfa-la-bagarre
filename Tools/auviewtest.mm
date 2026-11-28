@@ -3,6 +3,8 @@
 #import <Cocoa/Cocoa.h>
 #import <AudioToolbox/AudioToolbox.h>
 #import <AudioUnit/AUCocoaUIView.h>
+#include <vector>
+#include <cstdint>
 
 int main()
 {
@@ -41,7 +43,7 @@ int main()
         printf ("Classe trouvée : %s\n", viewClass ? "oui" : "NON");
         if (viewClass == nil) return 2;
 
-        id<AUCocoaUIBase> factory = [[viewClass alloc] init];
+        NSObject<AUCocoaUIBase>* factory = [[viewClass alloc] init];
         printf ("Protocole AUCocoaUIBase : %s\n", [factory conformsToProtocol: @protocol (AUCocoaUIBase)] ? "oui" : "NON");
         NSView* view = nil;
         @try
