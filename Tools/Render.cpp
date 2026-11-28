@@ -123,6 +123,17 @@ int main (int argc, char** argv)
     p = only (false, false, true); p.shim.dose = 0.6f; p.shim.nappe = 0.7f; render (dir, "06_shimmer_plus12", p, guitar);
     p.shim.plus24 = true;                                    render (dir, "07_shimmer_plus24", p, guitar);
 
+    // CRACHAT avec une guitare à niveau réaliste (micro passif, ~ -18 dBFS crête)
+    {
+        auto quiet = guitar;
+        for (auto& v : quiet) v *= 0.35f;
+        for (float c : { 0.2f, 0.5f, 0.71f, 0.85f, 1.0f })
+        {
+            auto q = only (false, true, false); q.fuzz.crachat = c;
+            render (dir, "20_crachat_" + juce::String (juce::roundToInt (c * 100)), q, quiet);
+        }
+    }
+
     int k = 10;
     for (auto& pr : lb::factoryPresets())
         render (dir, juce::String (k++) + "_preset_" + juce::String (pr.name).replaceCharacter (' ', '_').replace (".", ""), pr.p, guitar);

@@ -6,6 +6,7 @@
 //            Haut = la fuzz se coupe et crachote quand la note s'éteint.
 // La classe tourne à la fréquence suréchantillonnée (voir PluginProcessor).
 #include "Primitives.h"
+#include <cstdint>
 
 namespace lb
 {
@@ -35,24 +36,25 @@ public:
     void reset()
     {
         inHP.reset(); preLP.reset(); dcBlock.reset(); env.reset();
-        toneLP.reset(); toneLP2.reset(); gateGain = 0.0f;
+        toneLP.reset(); toneLP2.reset(); gateGain = 0.0f; crackleState = 0.0f; crackleCountdown = 0;
     }
 
     void setParams (const FuzzParams& p)
     {
         params = p;
         drive = dbToGain (6.0f + 54.0f * p.gain);
-        // seuil du gate : -80 dB (léger) à -16 dB (très crachotant)
-        threshold = dbToGain (-80.0f + 64.0f * p.crachat);
-        // à partir de la moitié, on « affame » la fuzz : elle se coupe en hachant
-        starve = std::max (0.0f, (p.crachat - 0.5f) * 2.0f);
+        // seuil du gate : -84 dB (léger) à -38 dB (très crachotant), courbe douce
+        threshold = dbToGain (-84.0f + 46.0f * std::pow (p.crachat, 1.4f));
+        // dernier quart seulement : on « affame » la fuzz, elle se coupe en hachant
+        starve = std::max (0.0f, (p.crachat - 0.75f) * 4.0f);
+        starve = starve * starve;
         // TIMBRE : passe-bas de 900 Hz à 9 kHz
         const float cutoff = 900.0f * std::pow (10.0f, p.timbre);
         toneLP.setCutoff (cutoff, fs);
         toneLP2.setCutoff (std::min (cutoff * 1.6f, 16000.0f), fs);
-        outGain = dbToGain (-44.0f + 42.0f * p.volume);
-        const float closeMs = 18.0f - 15.0f * p.crachat; // plus de crachat = coupure plus sèche
-        gateOpen = std::exp (-1.0f / (0.0004f * fs));
+        outGain = dbToGain (-44.0f + 42.0f * p.volume + 1.5f * starve); // compense un peu la perte de niveau
+        const float closeMs = 6.0f - 5.0f * p.crachat; // coupures sèches = crépitement net
+        gateOpen = std::exp (-1.0f / (0.0002f * fs));
         gateClose = std::exp (-1.0f / (0.001f * closeMs * fs));
     }
 
@@ -61,9 +63,23 @@ public:
         x = inHP.process (x);
         const float e = env.process (x);
 
-        // gate avec hystérésis
-        const float target = e > threshold ? 1.0f : (e < threshold * 0.6f ? 0.0f : gateTarget);
-        gateTarget = target;
+        // gate « plasma » : au-dessus de la zone, ouvert ; en dessous, fermé ;
+        // dans la zone de fin de note, il s'ouvre et se ferme au hasard → crépitement.
+        float target;
+        if (e > threshold * 4.0f)            target = 1.0f;
+        else if (e < threshold * 0.25f)      target = 0.0f;
+        else
+        {
+            if (--crackleCountdown <= 0)
+            {
+                // nouvelle « étincelle » toutes les 1 à 9 ms
+                crackleCountdown = (int) ((0.001f + 0.008f * nextRandom()) * fs);
+                const float zone = std::clamp ((e - threshold * 0.25f) / (threshold * 3.75f), 0.0f, 1.0f);
+                const float prob = std::pow (zone, 0.6f) * (1.0f - 0.5f * params.crachat) + 0.08f * params.crachat;
+                crackleState = nextRandom() < prob ? 1.0f : 0.0f;
+            }
+            target = crackleState;
+        }
         const float c = target > gateGain ? gateOpen : gateClose;
         gateGain = target + c * (gateGain - target);
 
@@ -72,7 +88,7 @@ public:
         if (! params.crade)
         {
             // ARC : polarisation qui se dérobe quand le signal faiblit → crachats
-            const float bias = 0.15f + starve * 1.2f * (1.0f - std::min (1.0f, e * 6.0f));
+            const float bias = 0.15f + starve * 0.8f * (1.0f - std::min (1.0f, e * 25.0f));
             v += bias;
             y = std::tanh (4.0f * v);
             y = y > 0.0f ? y : 0.55f * y;   // asymétrie
@@ -81,7 +97,7 @@ public:
         else
         {
             // CRADE : saturation puis redressement partiel (octave haute dans le grain)
-            const float bias = starve * 0.8f * (1.0f - std::min (1.0f, e * 6.0f));
+            const float bias = starve * 0.55f * (1.0f - std::min (1.0f, e * 25.0f));
             const float s1 = std::tanh (0.8f * v);
             const float rect = std::abs (s1) * 0.65f + s1 * 0.35f - bias;
             y = 1.7f * std::tanh (2.2f * (rect - 0.3f));
@@ -99,6 +115,10 @@ private:
     OnePoleLP preLP, toneLP, toneLP2;
     EnvelopeFollower env;
     float drive = 1.0f, threshold = 0.0f, starve = 0.0f, outGain = 1.0f;
-    float gateGain = 0.0f, gateTarget = 0.0f, gateOpen = 0.0f, gateClose = 0.0f;
+    float gateGain = 0.0f, gateOpen = 0.0f, gateClose = 0.0f;
+    float crackleState = 0.0f;
+    int crackleCountdown = 0;
+    uint32_t rng = 0x9E3779B9u;
+    float nextRandom() { rng ^= rng << 13; rng ^= rng >> 17; rng ^= rng << 5; return (float) (rng & 0xFFFFFF) / 16777216.0f; }
 };
 } // namespace lb
