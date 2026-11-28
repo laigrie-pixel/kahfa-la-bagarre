@@ -1,0 +1,5 @@
+build*/
+JUCE/
+renders/
+.DS_Store
+*.wav

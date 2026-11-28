@@ -1,0 +1,73 @@
+name: Compilation La Bagarre
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  macos:
+    name: Mac (AU + VST3, Intel + Apple Silicon)
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configurer
+        run: cmake -B build -G Xcode -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64"
+
+      - name: Compiler
+        run: cmake --build build --config Release --target LaBagarre_AU LaBagarre_VST3 -- -quiet
+
+      - name: Signature ad hoc
+        run: |
+          ART="build/LaBagarre_artefacts/Release"
+          codesign --force --deep -s - "$ART/AU/La Bagarre.component"
+          codesign --force --deep -s - "$ART/VST3/La Bagarre.vst3"
+
+      - name: Valider l'Audio Unit (auval)
+        run: |
+          mkdir -p ~/Library/Audio/Plug-Ins/Components
+          cp -R "build/LaBagarre_artefacts/Release/AU/La Bagarre.component" ~/Library/Audio/Plug-Ins/Components/
+          killall -9 AudioComponentRegistrar || true
+          sleep 3
+          auval -a | grep -i bagarre || true
+          auval -strict -v aufx LbGr Dahu
+
+      - name: Préparer le paquet
+        run: |
+          mkdir -p dist
+          cp -R "build/LaBagarre_artefacts/Release/AU/La Bagarre.component" dist/
+          cp -R "build/LaBagarre_artefacts/Release/VST3/La Bagarre.vst3" dist/
+          cp packaging/LISEZ-MOI-Mac.txt dist/
+          cd dist && ditto -c -k --sequesterRsrc --keepParent . ../LaBagarre-Mac.zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LaBagarre-Mac
+          path: LaBagarre-Mac.zip
+
+  windows:
+    name: Windows (VST3)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configurer
+        run: cmake -B build -G "Visual Studio 17 2022" -A x64
+
+      - name: Compiler
+        run: cmake --build build --config Release --target LaBagarre_VST3
+
+      - name: Préparer le paquet
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force dist | Out-Null
+          Copy-Item -Recurse "build/LaBagarre_artefacts/Release/VST3/La Bagarre.vst3" dist/
+          Copy-Item packaging/LISEZ-MOI-Windows.txt dist/
+          Compress-Archive -Path dist/* -DestinationPath LaBagarre-Windows.zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LaBagarre-Windows
+          path: LaBagarre-Windows.zip

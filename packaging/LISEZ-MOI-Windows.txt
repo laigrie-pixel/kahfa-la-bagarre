@@ -1,0 +1,7 @@
+LA BAGARRE — KAHFA x Dahu Sonore
+Octave · Fuzz · Shimmer — plugin gratuit (version de test)
+
+INSTALLATION (Windows)
+Copie le dossier « La Bagarre.vst3 » dans :
+   C:\Program Files\Common Files\VST3
+puis relance ton logiciel et fais-lui rescanner les plugins.

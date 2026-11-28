@@ -1,0 +1,16 @@
+LA BAGARRE — KAHFA x Dahu Sonore
+Octave · Fuzz · Shimmer — plugin gratuit (version de test)
+
+INSTALLATION (Mac)
+1. Copie « La Bagarre.component » dans :
+   Macintosh HD › Utilisateurs › (toi) › Bibliothèque › Audio › Plug-Ins › Components
+   (dans le Finder : menu Aller › Aller au dossier… puis colle  ~/Library/Audio/Plug-Ins/Components )
+2. Pour Ableton, Reaper, Cubase… copie aussi « La Bagarre.vst3 » dans :
+   ~/Library/Audio/Plug-Ins/VST3
+3. Le plugin n'est pas encore signé par Apple. Si macOS le bloque, ouvre le Terminal et colle :
+   xattr -dr com.apple.quarantine ~/Library/Audio/Plug-Ins/Components/La\ Bagarre.component
+   xattr -dr com.apple.quarantine ~/Library/Audio/Plug-Ins/VST3/La\ Bagarre.vst3
+4. Relance Logic : il apparaît dans Audio Units › Dahu Sonore › La Bagarre.
+
+Les 4 presets d'usine (La Bagarre, Matin qui se lève, Piètres doléances, K.O. technique)
+sont dans le menu des presets de Logic.
