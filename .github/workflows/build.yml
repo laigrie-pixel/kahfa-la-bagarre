@@ -35,6 +35,11 @@ jobs:
           auval -a | grep -i bagarre || true
           auval -strict -v aufx LbGr Dahu
 
+      - name: Tester l'ouverture de l'interface AU (comme Logic)
+        run: |
+          clang++ -std=c++17 -fobjc-arc -framework Cocoa -framework AudioToolbox -framework AudioUnit Tools/auviewtest.mm -o auviewtest
+          ./auviewtest
+
       - name: Préparer le paquet
         run: |
           mkdir -p dist
