@@ -82,7 +82,7 @@ ModeSwitch::ModeSwitch (juce::RangedAudioParameter& param, juce::String left, ju
 
 void ModeSwitch::paint (juce::Graphics& g)
 {
-    const auto font = anton != nullptr ? juce::Font (juce::FontOptions (anton).withHeight (12.5f)) : juce::Font (juce::FontOptions (12.5f));
+    const auto font = anton != nullptr ? juce::Font (juce::FontOptions (anton).withHeight (16.0f)) : juce::Font (juce::FontOptions (16.0f));
     g.setFont (font);
     for (int i = 0; i < 2; ++i)
     {
