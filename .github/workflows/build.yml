@@ -38,7 +38,7 @@ jobs:
       - name: Tester l'ouverture de l'interface AU (comme Logic)
         run: |
           clang++ -std=c++17 -fobjc-arc -framework Cocoa -framework AudioToolbox -framework AudioUnit Tools/auviewtest.mm -o auviewtest
-          ./auviewtest || true
+          ./auviewtest || lldb --batch -o run -o bt -o quit ./auviewtest || true
 
       - name: Préparer le paquet
         run: |

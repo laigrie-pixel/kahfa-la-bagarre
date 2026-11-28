@@ -8,6 +8,7 @@
 
 int main()
 {
+    setvbuf (stdout, nullptr, _IONBF, 0);
     @autoreleasepool
     {
         [NSApplication sharedApplication];
