@@ -27,7 +27,7 @@ struct Pluck
     }
 };
 
-static std::vector<float> makeGuitar()
+static std::vector<float> makeGuitar (int transpose = 0)
 {
     std::mt19937 rng (42);
     const int total = (int) (kFs * 14.0);
@@ -35,7 +35,7 @@ static std::vector<float> makeGuitar()
     std::vector<Pluck> voices (6);
     struct Ev { double t; int voice; float hz; float amp; float damp; };
     std::vector<Ev> ev;
-    auto hz = [] (int midi) { return 440.0f * std::pow (2.0f, (float) (midi - 69) / 12.0f); };
+    auto hz = [transpose] (int midi) { return 440.0f * std::pow (2.0f, (float) (midi + transpose - 69) / 12.0f); };
     // palm mutes sur Mi grave
     for (int k = 0; k < 8; ++k) ev.push_back ({ 0.2 + k * 0.22, 0, hz (40), 0.5f, 0.97f });
     // power chord Mi5 tenu
@@ -110,6 +110,23 @@ int main (int argc, char** argv)
     juce::File dir (argc > 1 ? juce::String (argv[1]) : juce::File::getCurrentWorkingDirectory().getFullPathName());
     dir.createDirectory();
     const auto guitar = makeGuitar();
+    const auto guitarDo = makeGuitar (-4);   // accordage en Do (Mi grave → Do grave)
+    if (argc > 2 && juce::String (argv[2]) == "octave")
+    {
+        auto base = lb::EngineParams {};
+        base.octOn = true; base.fuzzOn = false; base.shimOn = false;
+        for (int poly = 0; poly < 2; ++poly)
+        {
+            auto q = base; q.oct.poly = poly == 1;
+            const juce::String m = poly ? "poly" : "mono";
+            render (dir, "oct_" + m + "_standard", q, guitar);
+            render (dir, "oct_" + m + "_do", q, guitarDo);
+        }
+        const auto& pr = lb::factoryPresets()[0];
+        render (dir, "preset_bagarre_standard", pr.p, guitar);
+        render (dir, "preset_bagarre_do", pr.p, guitarDo);
+        return 0;
+    }
 
     lb::EngineParams off; off.octOn = off.fuzzOn = off.shimOn = false;
     render (dir, "00_guitare_seule", off, guitar);
