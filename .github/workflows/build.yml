@@ -9,7 +9,7 @@ on:
 jobs:
   macos:
     name: Mac (AU + VST3, Intel + Apple Silicon)
-    runs-on: macos-15
+    runs-on: macos-latest
     steps:
       - uses: actions/checkout@v5
 
